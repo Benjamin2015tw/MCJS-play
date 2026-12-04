@@ -352,21 +352,26 @@ function toggleBgm() {
 </script>
 
 <!-- 密碼驗證視窗 -->
-<div id="pwd-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.92); z-index:10000; align-items:center; justify-content:center; padding:20px; font-family:'Microsoft JhengHei',sans-serif;">
-  <div style="background:#1e293b; border:1px solid #334155; border-radius:16px; padding:28px 24px; max-width:360px; width:100%; text-align:center; color:#f8fafc; box-shadow:0 20px 40px rgba(0,0,0,0.6);">
-    <h2 style="margin:0 0 8px 0; font-size:20px;">🔒 請輸入遊戲訪問密碼</h2>
-    <p style="color:#94a3b8; font-size:13px; margin:0 0 18px 0;">驗證通過後即可開始選擇版本遊玩</p>
-    <input type="password" id="play-pwd-input" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter')checkPlayPwd()" style="width:100%; box-sizing:border-box; padding:12px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:16px; text-align:center; margin-bottom:12px; outline:none;">
-    <button onclick="checkPlayPwd()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-size:15px; font-weight:bold; cursor:pointer;">解鎖進入</button>
-    <div id="play-pwd-err" style="color:#f87171; font-size:13px; margin-top:10px; display:none;">密碼錯誤，請再試一次！</div>
+<div id="pwd-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.94); z-index:10000; align-items:center; justify-content:center; padding:20px; font-family:'Microsoft JhengHei',sans-serif; text-shadow:none !important;">
+  <div style="background:#1e293b; border:1px solid #475569; border-radius:16px; padding:28px 24px; max-width:420px; width:100%; text-align:center; color:#f8fafc; box-shadow:0 20px 40px rgba(0,0,0,0.65); text-shadow:none !important;">
+    <h2 style="margin:0 0 10px 0; font-size:22px; font-weight:700; color:#ffffff; letter-spacing:1px; line-height:1.4; text-shadow:none !important; -webkit-text-stroke:0 !important;">🔒 請輸入遊戲訪問密碼</h2>
+    <p style="color:#cbd5e1; font-size:13px; line-height:1.6; margin:0 0 18px 0; text-align:left; background:rgba(15,23,42,0.65); padding:12px 14px; border-radius:10px; border:1px solid #334155; text-shadow:none !important;">
+      本網站目前常遭人惡用，請輸入密碼以驗證獲取連結管道，如你未獲得密碼，可私訊 <span style="color:#38bdf8; user-select:all;">110022@wces.tp.edu.tw</span> 或 <span style="color:#38bdf8; user-select:all;">benjaminchen104@gmail.com</span> 謝謝。<br>
+      <span style="color:#f87171; font-weight:bold;">（本網站不為未授權的外人提供服務）</span>
+    </p>
+    <input type="password" id="play-pwd-input" placeholder="請輸入訪問密碼" onkeydown="if(event.key==='Enter')checkPlayPwd()" style="width:100%; box-sizing:border-box; padding:12px; border-radius:8px; border:1px solid #475569; background:#0f172a; color:#fff; font-size:16px; text-align:center; margin-bottom:12px; outline:none; text-shadow:none !important;">
+    <button onclick="checkPlayPwd()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#16a34a; color:#fff; font-size:15px; font-weight:bold; cursor:pointer; text-shadow:none !important;">解鎖進入</button>
+    <div id="play-pwd-err" style="color:#f87171; font-size:13px; margin-top:10px; display:none; text-shadow:none !important;">密碼錯誤，請再試一次！</div>
   </div>
 </div>
 <script>
   const PLAY_PASSWORD = "mcjsatwces";
+  sessionStorage.removeItem("mcjs_play_unlocked");
   function openPlayPwdModal() {
-    if (sessionStorage.getItem("mcjs_play_unlocked") === "1") return;
     const m = document.getElementById("pwd-modal");
     if (m) {
+      document.getElementById("play-pwd-input").value = "";
+      document.getElementById("play-pwd-err").style.display = "none";
       m.style.display = "flex";
       setTimeout(() => document.getElementById("play-pwd-input")?.focus(), 50);
     }
@@ -374,7 +379,6 @@ function toggleBgm() {
   function checkPlayPwd() {
     const val = document.getElementById("play-pwd-input").value;
     if (val === PLAY_PASSWORD) {
-      sessionStorage.setItem("mcjs_play_unlocked", "1");
       document.getElementById("pwd-modal").style.display = "none";
       document.getElementById("play-pwd-err").style.display = "none";
     } else {
