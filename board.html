@@ -134,7 +134,7 @@
 
 <script>
   // ★★★ 網站訪問密碼（可自行修改） ★★★
-  const BOARD_PASSWORD = "mcjsatwces";
+  let currentBoardPwd = "";
 
   // Supabase 雲端連線設定
   const SUPABASE_API = "https://yjbzqgjcnzcrjrejjtpz.supabase.co/rest/v1/posts";
@@ -170,7 +170,7 @@
   function lockPage() {
     sessionStorage.removeItem("padlet_unlocked");
     clearInterval(pollTimer);
-    document.getElementById("pwd-input").value = "";
+    currentBoardPwd = ""; document.getElementById("pwd-input").value = "";
     document.getElementById("lock-screen").style.display = "flex";
   }
 
@@ -185,7 +185,7 @@
   async function fetchPosts(showLoading = false) {
     if (showLoading) setStatus("☁️ 同步中...", "#facc15");
     try {
-      const res = await fetch(`${SUPABASE_API}?select=*&order=id.desc`, { headers: HEADERS });
+      const res = await fetch(`${SUPABASE_API}?select=*&order=id.desc`, { headers: getHeaders() });
       if (!res.ok) throw new Error(await res.text());
       posts = await res.json();
       render();
@@ -246,14 +246,14 @@
       if (id) {
         const res = await fetch(`${SUPABASE_API}?id=eq.${id}`, {
           method: "PATCH",
-          headers: HEADERS,
+          headers: getHeaders(),
           body: JSON.stringify({ title, body, img, link, color: selectedColor })
         });
         if (!res.ok) throw new Error(await res.text());
       } else {
         const res = await fetch(SUPABASE_API, {
           method: "POST",
-          headers: HEADERS,
+          headers: getHeaders(),
           body: JSON.stringify({ id: Date.now(), title, body, img, link, color: selectedColor, pin: false, time: now })
         });
         if (!res.ok) throw new Error(await res.text());
@@ -276,7 +276,7 @@
     try {
       await fetch(`${SUPABASE_API}?id=eq.${id}`, {
         method: "PATCH",
-        headers: HEADERS,
+        headers: getHeaders(),
         body: JSON.stringify({ pin: !p.pin })
       });
       await fetchPosts(false);
@@ -291,7 +291,7 @@
     try {
       await fetch(`${SUPABASE_API}?id=eq.${id}`, {
         method: "DELETE",
-        headers: HEADERS
+        headers: getHeaders()
       });
       await fetchPosts(false);
     } catch (err) {

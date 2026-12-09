@@ -365,7 +365,7 @@ function toggleBgm() {
   </div>
 </div>
 <script>
-  const PLAY_PASSWORD = "mcjsatwces";
+  
   sessionStorage.removeItem("mcjs_play_unlocked");
   function openPlayPwdModal() {
     const m = document.getElementById("pwd-modal");
@@ -376,13 +376,25 @@ function toggleBgm() {
       setTimeout(() => document.getElementById("play-pwd-input")?.focus(), 50);
     }
   }
-  function checkPlayPwd() {
+  async function checkPlayPwd() {
     const val = document.getElementById("play-pwd-input").value;
-    if (val === PLAY_PASSWORD) {
-      document.getElementById("pwd-modal").style.display = "none";
-      document.getElementById("play-pwd-err").style.display = "none";
-    } else {
-      document.getElementById("play-pwd-err").style.display = "block";
+    const errEl = document.getElementById("play-pwd-err");
+    errEl.style.display = "none";
+    try {
+      const res = await fetch("https://yjbzqgjcnzcrjrejjtpz.supabase.co/rest/v1/rpc/verify_access_pwd", {
+        method: "POST",
+        headers: { "apikey": "sb_publishable_k-yOKqfrSReMLHEaa4JtUg_08ep1LNP", "Content-Type": "application/json" },
+        body: JSON.stringify({ input_pwd: val })
+      });
+      const ok = await res.json();
+      if (ok === true) {
+        document.getElementById("pwd-modal").style.display = "none";
+      } else {
+        errEl.style.display = "block";
+      }
+    } catch (e) {
+      errEl.innerText = "驗證連線失敗，請稍後再試";
+      errEl.style.display = "block";
     }
   }
 </script>
