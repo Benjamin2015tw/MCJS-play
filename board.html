@@ -155,15 +155,33 @@
     el.style.color = color;
   }
 
-  function unlock() {
+  async function unlock() {
     const val = document.getElementById("pwd-input").value;
-    if (val === BOARD_PASSWORD) {
-      sessionStorage.removeItem("padlet_unlocked");
-      document.getElementById("lock-screen").style.display = "none";
-      document.getElementById("lock-err").style.display = "none";
-      startSync();
-    } else {
-      document.getElementById("lock-err").style.display = "block";
+    const errEl = document.getElementById("lock-err");
+    const btn = document.querySelector("#lock-screen .btn-primary");
+    errEl.style.display = "none";
+    if (btn) { btn.disabled = true; btn.innerText = "驗證中..."; }
+    try {
+      const res = await fetch("https://yjbzqgjcnzcrjrejjtpz.supabase.co/rest/v1/rpc/verify_access_pwd", {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ input_pwd: val })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const ok = await res.json();
+      if (ok === true) {
+        currentBoardPwd = val;
+        document.getElementById("lock-screen").style.display = "none";
+        startSync();
+      } else {
+        errEl.innerText = "密碼錯誤，請再試一次！";
+        errEl.style.display = "block";
+      }
+    } catch (e) {
+      errEl.innerText = "驗證失敗（" + e.message + "）";
+      errEl.style.display = "block";
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "解鎖進入"; }
     }
   }
 
