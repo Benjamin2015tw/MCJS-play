@@ -7,16 +7,22 @@
 <style>
   * { box-sizing: border-box; }
   body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background: #1e293b; color: #f8fafc; min-height: 100vh; }
+
+  /* 密碼鎖定畫面 */
   #lock-screen { position: fixed; inset: 0; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
   .lock-box { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px 24px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
-  .lock-box h2 { margin: 0 0 8px 0; font-size: 22px; }
-  .lock-box p { color: #94a3b8; font-size: 14px; margin: 0 0 20px 0; }
+  .lock-box h2 { margin: 0 0 12px 0; font-size: 22px; color: #ffffff; }
+  .lock-notice { color: #cbd5e1; font-size: 13px; line-height: 1.6; margin: 0 0 18px 0; text-align: left; background: rgba(15,23,42,0.65); padding: 12px 14px; border-radius: 10px; border: 1px solid #334155; }
+  .lock-mail { color: #38bdf8; user-select: all; }
+  .lock-warn { color: #f87171; font-weight: bold; }
   .lock-input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 16px; text-align: center; margin-bottom: 12px; outline: none; }
   .lock-input:focus { border-color: #38bdf8; }
   .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #0284c7; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
-  .btn-primary:hover { background: #0369a1; }
+  .btn-primary:hover:not(:disabled) { background: #0369a1; }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
   #lock-err { color: #f87171; font-size: 13px; margin-top: 10px; display: none; }
 
+  /* 頂部工具列 */
   header { background: #0f172a; border-bottom: 1px solid #334155; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
   .brand { font-size: 18px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
   .sync-badge { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: #1e293b; border: 1px solid #334155; color: #38bdf8; }
@@ -27,11 +33,13 @@
   .tool-btn.add { background: #16a34a; border-color: #15803d; font-weight: bold; }
   .tool-btn.add:hover { background: #15803d; }
 
+  /* Padlet 瀑布流版面 */
   .board { column-count: 4; column-gap: 16px; padding: 20px; max-width: 1400px; margin: 0 auto; }
   @media (max-width: 1100px) { .board { column-count: 3; } }
   @media (max-width: 800px) { .board { column-count: 2; } }
   @media (max-width: 520px) { .board { column-count: 1; } }
 
+  /* 便利貼卡片樣式 */
   .card { break-inside: avoid; margin-bottom: 16px; border-radius: 12px; padding: 16px; color: #1e293b; box-shadow: 0 4px 12px rgba(0,0,0,0.25); position: relative; transition: transform 0.15s; }
   .card:hover { transform: translateY(-2px); }
   .c-yellow { background: #fef08a; }
@@ -52,6 +60,7 @@
   .card-link:hover { background: rgba(255,255,255,0.9); }
   .card-footer { margin-top: 12px; font-size: 11px; color: #475569; display: flex; justify-content: space-between; }
 
+  /* 編輯彈窗 */
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 500; padding: 16px; }
   .modal-card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; max-width: 440px; width: 100%; color: #fff; }
   .modal-card h3 { margin: 0 0 14px 0; }
@@ -70,12 +79,12 @@
 <div id="lock-screen">
   <div class="lock-box">
     <h2>🔒 雲端共享便利貼牆</h2>
-    <p style="color:#cbd5e1; font-size:13px; line-height:1.6; margin:0 0 18px 0; text-align:left; background:rgba(15,23,42,0.65); padding:12px 14px; border-radius:10px; border:1px solid #334155;">
-      本網站目前常遭人惡用，請輸入密碼以驗證獲取連結管道，如你未獲得密碼，可私訊 <span style="color:#38bdf8; user-select:all;">110022@wces.tp.edu.tw</span> 或 <span style="color:#38bdf8; user-select:all;">benjaminchen104@gmail.com</span> 謝謝。<br>
-      <span style="color:#f87171; font-weight:bold;">（本網站不為未授權的外人提供服務）</span>
+    <p class="lock-notice">
+      本網站目前常遭人惡用，請輸入密碼以驗證獲取連結管道，如你未獲得密碼，可私訊 <span class="lock-mail">110022@wces.tp.edu.tw</span> 或 <span class="lock-mail">benjaminchen104@gmail.com</span> 謝謝。<br>
+      <span class="lock-warn">（本網站不為未授權的外人提供服務）</span>
     </p>
     <input type="password" id="pwd-input" class="lock-input" placeholder="請輸入訪問密碼" onkeydown="if(event.key==='Enter')unlock()">
-    <button class="btn-primary" onclick="unlock()">解鎖進入</button>
+    <button id="unlock-btn" class="btn-primary" onclick="unlock()">解鎖進入</button>
     <div id="lock-err">密碼錯誤，請再試一次！</div>
   </div>
 </div>
@@ -133,21 +142,26 @@
 </div>
 
 <script>
-  // ★★★ 網站訪問密碼（可自行修改） ★★★
-  let currentBoardPwd = "";
-
-  // Supabase 雲端連線設定
+  // Supabase 雲端連線設定（前端不存任何明文密碼）
   const SUPABASE_API = "https://yjbzqgjcnzcrjrejjtpz.supabase.co/rest/v1/posts";
+  const SUPABASE_RPC = "https://yjbzqgjcnzcrjrejjtpz.supabase.co/rest/v1/rpc/verify_access_pwd";
   const SUPABASE_KEY = "sb_publishable_k-yOKqfrSReMLHEaa4JtUg_08ep1LNP";
-  const HEADERS = {
-    "apikey": SUPABASE_KEY,
-    "Content-Type": "application/json",
-    "Prefer": "return=representation"
-  };
 
+  let currentBoardPwd = "";
   let selectedColor = "c-yellow";
   let posts = [];
   let pollTimer = null;
+
+  sessionStorage.removeItem("padlet_unlocked");
+
+  function getHeaders() {
+    return {
+      "apikey": SUPABASE_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation",
+      "x-board-pwd": currentBoardPwd
+    };
+  }
 
   function setStatus(text, color = "#38bdf8") {
     const el = document.getElementById("sync-status");
@@ -158,13 +172,18 @@
   async function unlock() {
     const val = document.getElementById("pwd-input").value;
     const errEl = document.getElementById("lock-err");
-    const btn = document.querySelector("#lock-screen .btn-primary");
+    const btn = document.getElementById("unlock-btn");
     errEl.style.display = "none";
-    if (btn) { btn.disabled = true; btn.innerText = "驗證中..."; }
+    btn.disabled = true;
+    btn.innerText = "驗證中...";
+
     try {
-      const res = await fetch("https://yjbzqgjcnzcrjrejjtpz.supabase.co/rest/v1/rpc/verify_access_pwd", {
+      const res = await fetch(SUPABASE_RPC, {
         method: "POST",
-        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({ input_pwd: val })
       });
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -178,17 +197,18 @@
         errEl.style.display = "block";
       }
     } catch (e) {
-      errEl.innerText = "驗證失敗（" + e.message + "）";
+      errEl.innerText = "驗證連線失敗（" + e.message + "）";
       errEl.style.display = "block";
     } finally {
-      if (btn) { btn.disabled = false; btn.innerText = "解鎖進入"; }
+      btn.disabled = false;
+      btn.innerText = "解鎖進入";
     }
   }
 
   function lockPage() {
-    sessionStorage.removeItem("padlet_unlocked");
     clearInterval(pollTimer);
-    currentBoardPwd = ""; document.getElementById("pwd-input").value = "";
+    currentBoardPwd = "";
+    document.getElementById("pwd-input").value = "";
     document.getElementById("lock-screen").style.display = "flex";
   }
 
@@ -197,8 +217,6 @@
     clearInterval(pollTimer);
     pollTimer = setInterval(() => fetchPosts(false), 3000);
   }
-
-  sessionStorage.removeItem("padlet_unlocked");
 
   async function fetchPosts(showLoading = false) {
     if (showLoading) setStatus("☁️ 同步中...", "#facc15");
